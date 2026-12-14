@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="LOCKIN V1" />
+<title>LOCKIN // CYAN RECOMP V1</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root {
+--sat: env(safe-area-inset-top);
+--sab: env(safe-area-inset-bottom);
+--cyan: #00f0ff;
+--cyan-dim: #0891b2;
+--bg-void: #05070a;
+--bg-card: #0c1117;
+--bg-input: #070a0f;
+}
+* {
+box-sizing: border-box;
+-webkit-tap-highlight-color: transparent;
+}
+html, body {
+margin: 0;
+padding: 0;
+height: 100dvh;
+width: 100%;
+overflow: hidden;
+background-color: var(--bg-void);
+color: #f0fdff;
+font-family: ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Comfortaa, Manjari, "Arial Rounded MT", "Arial Rounded MT Bold", Calibri, source-sans-pro, system-ui, sans-serif;
+}
+#app-shell {
+display: flex;
+flex-direction: column;
+height: 100dvh;
+padding-top: var(--sat);
+padding-bottom: var(--sab);
+background-image: radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.08), transparent 55%);
+}
+#scroll-area {
+flex: 1;
+overflow-y: auto;
+-webkit-overflow-scrolling: touch;
+padding: 16px;
+padding-bottom: 36px;
+}
+
+/* Modern Cartoony Cyan & Black Tokens */
+.toon-card {
+background-color: var(--bg-card);
+border: 2.5px solid #1e293b;
+border-radius: 20px;
+box-shadow: 4px 4px 0px #020407;
+}
+.toon-card-cyan {
+background-color: var(--bg-card);
+border: 2.5px solid var(--cyan);
+border-radius: 20px;
+box-shadow: 4px 4px 0px rgba(0, 240, 255, 0.28);
+}
+.toon-card-alert {
+background-color: #090e14;
+border: 3px solid var(--cyan);
+border-radius: 20px;
+box-shadow: 5px 5px 0px var(--cyan);
+}
+.toon-input {
+background-color: var(--bg-input);
+border: 2px solid #1e293b;
+border-radius: 14px;
+color: #f0fdff;
+box-shadow: inset 2px 2px 0px #020407;
+transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.toon-input:focus {
+outline: none;
+border-color: var(--cyan);
+box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.2);
+}
+.toon-btn-cyan {
+background-color: var(--cyan);
+color: #041014;
+border: 2.5px solid #041014;
+border-radius: 16px;
+box-shadow: 3px 3px 0px #0e7490;
+font-weight: 900;
+transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+.toon-btn-cyan:hover {
+background-color: #5cf7ff;
+}
+.toon-btn-cyan:active {
+transform: translate(2px, 2px);
+box-shadow: 1px 1px 0px #0e7490;
+}
+.toon-btn-dark {
+background-color: #111827;
+color: #cffafe;
+border: 2px solid #22d3ee;
+border-radius: 14px;
+box-shadow: 2px 2px 0px #020407;
+transition: transform 0.1s ease, background-color 0.15s ease;
+}
+.toon-btn-dark:active {
+transform: translate(2px, 2px);
+box-shadow: none;
+}
+.toon-pill {
+border: 2px solid var(--cyan);
+border-radius: 9999px;
+box-shadow: 2px 2px 0px rgba(0, 240, 255, 0.35);
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: #05070a; }
+::-webkit-scrollbar-thumb { background: #164e63; border-radius: 9999px; }
+</style>
+</head>
+<body>
+<div id="app-shell">
+<!-- Top Fixed Header -->
+<header class="shrink-0 bg-[#05070a]/95 backdrop-blur-md border-b-2 border-cyan-500/30 px-4 py-3 flex items-center justify-between z-20">
+<div>
+<div class="flex items-center gap-2">
+<span class="toon-pill text-[11px] font-black tracking-wider uppercase px-2.5 py-0.5 bg-cyan-400 text-slate-950">
+LOCKIN V1
+</span>
+<span id="header-weight-badge" class="text-xs font-mono font-bold text-cyan-300">79.0 KG → 70.0 KG</span>
+</div>
+<h1 class="text-sm font-black tracking-wide text-white mt-1">
+OPERATOR // <span id="user-name-display" class="text-cyan-400">BASIT</span>
+</h1>
+</div>
+<button onclick="openKeyModal()" id="api-key-btn" class="toon-btn-dark text-xs font-extrabold px-3.5 py-2">
+Set Key
+</button>
+</header>
+
+<!-- Main Scrollable Content -->
+<main id="scroll-area" class="space-y-4">
+<!-- Brutal Coach Banner -->
+<section class="toon-card-cyan p-4">
+<div class="flex items-center justify-between mb-2">
+<span class="text-[11px] font-black uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f0ff]"></span>
+COACH // DIRECT FEEDBACK
+</span>
+<button onclick="triggerCoachRealityCheck()" class="text-[11px] font-extrabold text-cyan-300 hover:text-white bg-cyan-950/80 border border-cyan-500/40 px-2.5 py-1 rounded-full transition">
+Audit Me Now
+</button>
+</div>
+<p id="coach-banner-text" class="text-xs leading-relaxed text-cyan-50 font-semibold">
+"Basit, stop negotiating with yourself. You're sitting at 79 kg wrestling 83s, letting loopholes eat your study blocks and your cut. Log your numbers or upload a check-in—let's see if you're actually serious today."
+</p>
+</section>
+
+<!-- TAB 1: PHYSIQUE & RECOMP -->
+<div id="tab-physique" class="tab-panel space-y-4">
+<div class="toon-card p-4 space-y-3.5">
+<div class="flex items-center justify-between">
+<h2 class="text-sm font-black uppercase tracking-wide text-white">Physique & Recomp Lab</h2>
+<span class="text-[10px] font-mono font-bold text-cyan-400 bg-cyan-950/70 border border-cyan-500/30 px-2 py-0.5 rounded-full">LOCAL ONLY</span>
+</div>
+<p class="text-xs text-slate-400">Upload a clear front/side/arm gym check-in. Photos stay strictly on your device and go only to your Gemini key.</p>
+
+<div class="grid grid-cols-2 gap-2.5">
+<div>
+<label class="block text-[11px] font-extrabold text-cyan-300 uppercase mb-1">Current Weight (kg)</label>
+<input type="number" step="0.1" id="physique-weight" value="79.0" class="toon-input w-full px-3 py-2 text-sm font-bold" />
+</div>
+<div>
+<label class="block text-[11px] font-extrabold text-cyan-300 uppercase mb-1">Focus Area</label>
+<select id="physique-focus" class="toon-input w-full px-3 py-2 text-sm font-bold">
+<option value="Full Upper Body & Conditioning">Full Upper & Cut</option>
+<option value="Arms, Brachialis & Delts">Arms & Delts</option>
+<option value="Core & Midsection Lean-Out">Core & Midsection</option>
+<option value="Back & Wrestling Pulling Power">Back & Pulling</option>
+</select>
+</div>
+</div>
+
+<div>
+<label class="block text-[11px] font-extrabold text-cyan-300 uppercase mb-1">Current Lifts / Mat Notes</label>
+<input type="text" id="physique-notes" placeholder="e.g. Curls 25lb pyramid, wrestling 4x/wk, want sharper arms" class="toon-input w-full px-3 py-2 text-xs" />
+</div>
+
+<label class="block cursor-pointer bg-[#070a0f] border-2 border-dashed border-cyan-500/40 hover:border-cyan-400 rounded-2xl p-3.5 text-center transition">
+<span id="physique-file-label" class="text-xs font-extrabold text-cyan-300">+ Select Check-In Photo</span>
+<input type="file" id="physique-photo-input" accept="image/*" class="hidden" onchange="previewImage(this, 'physique-preview', 'physique-file-label')" />
+</label>
+<img id="physique-preview" class="hidden w-full max-h-56 object-contain rounded-2xl bg-[#070a0f] border-2 border-cyan-500/30" />
+
+<button onclick="analyzePhysique()" id="btn-analyze-physique" class="toon-btn-cyan w-full text-xs uppercase tracking-wider py-3.5">
+Run Brutal Physique & Timeline Audit
+</button>
+</div>
+
+<div id="physique-result" class="hidden toon-card p-4 space-y-2">
+<div class="flex items-center justify-between border-b border-slate-800 pb-2">
+<span class="text-xs font-black uppercase text-cyan-400">Coach Assessment & Timeline</span>
+<span id="physique-timestamp" class="text-[10px] font-mono text-slate-400"></span>
+</div>
+<div id="physique-output" class="text-xs text-cyan-50 leading-relaxed whitespace-pre-line"></div>
+</div>
+</div>
+
+<!-- TAB 2: GROOMING & SOFTMAXXING -->
+<div id="tab-grooming" class="tab-panel hidden space-y-4">
+<div class="toon-card p-4 space-y-3.5">
+<h2 class="text-sm font-black uppercase tracking-wide text-white">Grooming & Style Lab</h2>
+<p class="text-xs text-slate-400">Upload a clear face/hair/outfit check-in. Get exact barber specs, skincare adjustments, and framing advice—no fluff.</p>
+
+<div class="grid grid-cols-2 gap-2.5">
+<div>
+<label class="block text-[11px] font-extrabold text-cyan-300 uppercase mb-1">Audit Type</label>
+<select id="grooming-type" class="toon-input w-full px-3 py-2 text-sm font-bold">
+<option value="Haircut & Face Shape Specs">Haircut & Barber Specs</option>
+<option value="Skin Texture & Routine Fix">Skincare & Texture</option>
+<option value="Glasses, Posture & Style">Glasses & Fit Check</option>
+</select>
+</div>
+<div>
+<label class="block text-[11px] font-extrabold text-cyan-300 uppercase mb-1">Current Routine</label>
+<input type="text" id="grooming-notes" placeholder="e.g. CeraVe cleanser, ice roller, clear frames" class="toon-input w-full px-3 py-2 text-xs" />
+</div>
+</div>
+
+<label class="block cursor-pointer bg-[#070a0f] border-2 border-dashed border-cyan-500/40 hover:border-cyan-400 rounded-2xl p-3.5 text-center transition">
+<span id="grooming-file-label" class="text-xs font-extrabold text-cyan-300">+ Select Face / Style Photo</span>
+<input type="file" id="grooming-photo-input" accept="image/*" class="hidden" onchange="previewImage(this, 'grooming-preview', 'grooming-file-label')" />
+</label>
+<img id="grooming-preview" class="hidden w-full max-h-56 object-contain rounded-2xl bg-[#070a0f] border-2 border-cyan-500/30" />
+
+<button onclick="analyzeGrooming()" id="btn-analyze-grooming" class="toon-btn-cyan w-full text-xs uppercase tracking-wider py-3.5">
+Get Barber & Grooming Breakdown
+</button>
+</div>
+
+<!-- Daily Grooming Checklist -->
+<div class="toon-card p-4 space-y-2.5">
+<div class="flex items-center justify-between">
+<h3 class="text-xs font-black uppercase tracking-wider text-cyan-300">Daily Non-Negotiables</h3>
+<button onclick="resetGroomingChecks()" class="text-[11px] font-bold text-slate-400 hover:text-cyan-300 underline">Reset</button>
+</div>
+<div id="grooming-checklist" class="space-y-2 text-xs"></div>
+</div>
+
+<div id="grooming-result" class="hidden toon-card p-4 space-y-2">
+<span class="text-xs font-black uppercase text-cyan-400 block border-b border-slate-800 pb-2">Coach Grooming Protocol</span>
+<div id="grooming-output" class="text-xs text-cyan-50 leading-relaxed whitespace-pre-line"></div>
+</div>
+</div>
+
+<!-- TAB 3: LOOPHOLE INTERCEPTOR -->
+<div id="tab-loopholes" class="tab-panel hidden space-y-4">
+<div class="toon-card p-4 space-y-3.5">
+<div class="flex items-center justify-between">
+<h2 class="text-sm font-black uppercase tracking-wide text-white">Loophole Interceptor</h2>
+<span id="urges-defeated-badge" class="toon-pill text-xs font-mono font-black bg-cyan-950 text-cyan-300 px-3 py-0.5">0 KILLED</span>
+</div>
+<p class="text-xs text-slate-400">About to open Reddit, stall on studying, or eat garbage? Type the exact excuse you're telling yourself right now.</p>
+
+<div>
+<label class="block text-[11px] font-extrabold text-cyan-300 uppercase mb-1">Your Excuse / Loophole Right Now</label>
+<input type="text" id="loophole-input" placeholder="e.g. I'll start studying at 5:00 / just checking one thread" class="toon-input w-full px-3 py-2.5 text-xs" />
+</div>
+
+<button onclick="interceptLoophole()" id="btn-intercept" class="toon-btn-cyan w-full text-xs uppercase tracking-wider py-3.5">
+Expose My Excuse & Force Action
+</button>
+</div>
+
+<!-- Active Interception Challenge -->
+<div id="loophole-challenge-box" class="hidden toon-card-alert p-4 space-y-3">
+<div class="text-xs font-black uppercase text-cyan-400">COACH INTERCEPTION // NO ESCAPE</div>
+<div id="loophole-roast-output" class="text-xs text-white leading-relaxed whitespace-pre-line font-semibold"></div>
+<div class="bg-[#05070a] border-2 border-slate-800 rounded-2xl p-3 space-y-2.5">
+<div class="text-[11px] font-black text-cyan-300 uppercase">Mandatory Lock-In Gate:</div>
+<div id="loophole-gate-task" class="text-xs text-slate-200"></div>
+<input type="text" id="loophole-gate-answer" placeholder="Type your answer or proof of completion..." class="toon-input w-full px-3 py-2 text-xs" />
+<button onclick="completeLoopholeGate()" class="toon-btn-cyan w-full text-xs uppercase py-3">
+Verify & Log Urge Killed
+</button>
+</div>
+</div>
+
+<!-- Logged Loopholes History -->
+<div class="toon-card p-4 space-y-2">
+<h3 class="text-xs font-black uppercase tracking-wider text-cyan-300">Your Repeat Loopholes</h3>
+<div id="loophole-history" class="space-y-2 text-xs text-slate-400">
+No loopholes logged yet.
+</div>
+</div>
+</div>
+
+<!-- TAB 4: CUT & MACRO LOG -->
+<div id="tab-cut" class="tab-panel hidden space-y-4">
+<div class="toon-card p-4 space-y-3.5">
+<div class="flex items-center justify-between">
+<h2 class="text-sm font-black uppercase tracking-wide text-white">79 KG → 70 KG Cut Log</h2>
+<span class="text-[11px] font-mono font-bold text-cyan-400">~0.5 KG/WK PACE</span>
+</div>
+
+<div class="grid grid-cols-3 gap-2">
+<div>
+<label class="block text-[10px] font-extrabold text-cyan-300 uppercase mb-1">Weight (kg)</label>
+<input type="number" step="0.1" id="log-weight" placeholder="79.0" class="toon-input w-full px-2.5 py-2 text-xs font-bold" />
+</div>
+<div>
+<label class="block text-[10px] font-extrabold text-cyan-300 uppercase mb-1">Protein (g)</label>
+<input type="number" id="log-protein" placeholder="150" class="toon-input w-full px-2.5 py-2 text-xs font-bold" />
+</div>
+<div>
+<label class="block text-[10px] font-extrabold text-cyan-300 uppercase mb-1">Calories</label>
+<input type="number" id="log-cals" placeholder="2100" class="toon-input w-full px-2.5 py-2 text-xs font-bold" />
+</div>
+</div>
+
+<button onclick="saveDailyLog()" class="toon-btn-cyan w-full text-xs uppercase tracking-wider py-3.5">
+Log Today's Numbers
+</button>
+</div>
+
+<div class="toon-card p-4 space-y-2">
+<h3 class="text-xs font-black uppercase tracking-wider text-cyan-300">Recent Check-Ins</h3>
+<div id="cut-history" class="space-y-2 text-xs text-slate-400">
+No entries yet. Stop guessing and start tracking.
+</div>
+</div>
+</div>
+</main>
+
+<!-- Bottom Navigation Bar -->
+<nav class="shrink-0 bg-[#05070a] border-t-2 border-cyan-500/30 grid grid-cols-4 text-center z-20 px-1 py-1 gap-1">
+<button onclick="switchTab('physique')" id="nav-physique" class="nav-btn py-2.5 rounded-2xl flex flex-col items-center justify-center bg-cyan-400 text-slate-950 font-black transition">
+<span class="text-[11px] uppercase tracking-tight">Physique</span>
+</button>
+<button onclick="switchTab('grooming')" id="nav-grooming" class="nav-btn py-2.5 rounded-2xl flex flex-col items-center justify-center text-slate-400 font-extrabold transition">
+<span class="text-[11px] uppercase tracking-tight">Grooming</span>
+</button>
+<button onclick="switchTab('loopholes')" id="nav-loopholes" class="nav-btn py-2.5 rounded-2xl flex flex-col items-center justify-center text-slate-400 font-extrabold transition">
+<span class="text-[11px] uppercase tracking-tight">Loopholes</span>
+</button>
+<button onclick="switchTab('cut')" id="nav-cut" class="nav-btn py-2.5 rounded-2xl flex flex-col items-center justify-center text-slate-400 font-extrabold transition">
+<span class="text-[11px] uppercase tracking-tight">Cut Log</span>
+</button>
+</nav>
+</div>
+
+<!-- API Key & Settings Modal -->
+<div id="key-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+<div class="toon-card-cyan w-full max-w-sm p-5 space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="text-sm font-black uppercase text-cyan-400">Coach & API Setup</h3>
+<button onclick="closeKeyModal()" class="text-slate-400 hover:text-white text-sm font-black">✕</button>
+</div>
+<div>
+<label class="block text-[11px] font-extrabold text-cyan-300 uppercase mb-1">Your Name</label>
+<input type="text" id="settings-name" value="Basit" class="toon-input w-full px-3 py-2 text-xs font-bold" />
+</div>
+<div>
+<label class="block text-[11px] font-extrabold text-cyan-300 uppercase mb-1">Gemini API Key (AI Studio)</label>
+<input type="password" id="settings-api-key" placeholder="AIzaSy..." class="toon-input w-full px-3 py-2 text-xs" />
+</div>
+<div>
+<label class="block text-[11px] font-extrabold text-cyan-300 uppercase mb-1">Model</label>
+<select id="settings-model" class="toon-input w-full px-3 py-2 text-xs font-bold">
+<option value="gemini-2.5-flash">gemini-2.5-flash (Fast & Multimodal)</option>
+<option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Ultra Fast)</option>
+</select>
+</div>
+<div id="key-test-status" class="text-xs text-slate-400"></div>
+<div class="flex gap-2">
+<button onclick="testGeminiKey()" class="toon-btn-dark flex-1 font-extrabold text-xs py-2.5">Test Key</button>
+<button onclick="saveSettings()" class="toon-btn-cyan flex-1 text-xs py-2.5">Save</button>
+</div>
+</div>
+</div>
+
+<script>
+const STATE_KEY = 'lockin_v1_state';
+let appState = {
+name: 'Basit',
+apiKey: '',
+model: 'gemini-2.5-flash',
+currentWeight: 79.0,
+urgesKilled: 0,
+loopholes: [],
+cutLogs: [],
+groomingChecks: {
+'Morning Cleanser + Moisturizer + SPF': false,
+'Ice Roller / Cold Water Face Depuff': false,
+'Posture Check (Chin Tucked, Shoulders Back)': false,
+'Night Cleanser + Lip Care': false
+}
+};
+
+function loadState() {
+const saved = localStorage.getItem(STATE_KEY);
+if (saved) {
+try {
+appState = { ...appState, ...JSON.parse(saved) };
+} catch (e) {}
+}
+document.getElementById('user-name-display').textContent = appState.name.toUpperCase();
+document.getElementById('settings-name').value = appState.name;
+document.getElementById('settings-api-key').value = appState.apiKey;
+document.getElementById('settings-model').value = appState.model;
+document.getElementById('physique-weight').value = appState.currentWeight;
+document.getElementById('header-weight-badge').textContent = `${Number(appState.currentWeight).toFixed(1)} KG → 70.0 KG`;
+document.getElementById('urges-defeated-badge').textContent = `${appState.urgesKilled} KILLED`;
+updateKeyButton();
+renderGroomingChecklist();
+renderLoopholeHistory();
+renderCutHistory();
+}
+
+function saveState() {
+localStorage.setItem(STATE_KEY, JSON.stringify(appState));
+updateKeyButton();
+}
+
+function updateKeyButton() {
+const btn = document.getElementById('api-key-btn');
+if (appState.apiKey && appState.apiKey.trim().length > 10) {
+btn.textContent = 'Key Ready';
+btn.className = 'toon-btn-dark text-xs font-black px-3.5 py-2 text-cyan-300 border-cyan-400';
+} else {
+btn.textContent = 'Set Key';
+btn.className = 'toon-btn-dark text-xs font-extrabold px-3.5 py-2 text-cyan-200';
+}
+}
+
+function switchTab(tabName) {
+document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+document.querySelectorAll('.nav-btn').forEach(b => {
+b.classList.remove('bg-cyan-400', 'text-slate-950', 'font-black');
+b.classList.add('text-slate-400', 'font-extrabold');
+});
+const active = document.getElementById(`nav-${tabName}`);
+active.classList.remove('text-slate-400', 'font-extrabold');
+active.classList.add('bg-cyan-400', 'text-slate-950', 'font-black');
+document.getElementById('scroll-area').scrollTop = 0;
+}
+
+function openKeyModal() { document.getElementById('key-modal').classList.remove('hidden'); }
+function closeKeyModal() { document.getElementById('key-modal').classList.add('hidden'); }
+
+function saveSettings() {
+appState.name = document.getElementById('settings-name').value.trim() || 'Basit';
+appState.apiKey = document.getElementById('settings-api-key').value.trim();
+appState.model = document.getElementById('settings-model').value;
+saveState();
+document.getElementById('user-name-display').textContent = appState.name.toUpperCase();
+closeKeyModal();
+}
+
+async function testGeminiKey() {
+const key = document.getElementById('settings-api-key').value.trim();
+const model = document.getElementById('settings-model').value;
+const status = document.getElementById('key-test-status');
+if (!key) { status.textContent = 'Paste an API key first.'; return; }
+status.textContent = 'Testing connection...';
+try {
+const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with: LOCKED IN.' }] }] })
+});
+const data = await res.json();
+if (data.candidates) {
+status.textContent = 'Success: Connected to Gemini.';
+status.className = 'text-xs text-cyan-400 font-extrabold';
+} else {
+status.textContent = `Error: ${data.error?.message || 'Invalid response'}`;
+status.className = 'text-xs text-rose-400';
+}
+} catch (err) {
+status.textContent = `Network error: ${err.message}`;
+status.className = 'text-xs text-rose-400';
+}
+}
+
+function getCoachSystemPrompt() {
+return `You are ${appState.name}'s personal performance, physique, grooming, and discipline coach.
+RULES:
+- Address him directly by name (${appState.name}).
+- Be brutally honest, direct, serious, and unfiltered. Never flatter him or give generic motivational fluff.
+- When he makes excuses or uses procrastination loopholes, call him a joke directly and call out the contradiction between his actions and his goals.
+- When he asks for technical physique, grooming, or study advice, give sharp, concrete, actionable breakdowns (exact exercises, realistic 4-12 week timelines, exact barber guard numbers, practical skincare steps) while keeping the serious no-BS tone.
+- Context: He currently weighs ${appState.currentWeight} kg, wrestles in the 83 kg class, wants to lean down toward 70-74 kg without losing mat strength, lifts regularly, and wants to eliminate time-wasting loops on Reddit and procrastination.`;
+}
+
+async function callGemini(promptText, base64Image = null, mimeType = 'image/jpeg') {
+if (!appState.apiKey) {
+openKeyModal();
+throw new Error('Set your Gemini API key first.');
+}
+const parts = [{ text: promptText }];
+if (base64Image) {
+parts.push({ inline_data: { mime_type: mimeType, data: base64Image } });
+}
+const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${appState.model}:generateContent?key=${encodeURIComponent(appState.apiKey)}`, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+system_instruction: { parts: [{ text: getCoachSystemPrompt() }] },
+contents: [{ parts }]
+})
+});
+const data = await res.json();
+if (!res.ok || !data.candidates) {
+throw new Error(data.error?.message || 'Gemini API request failed.');
+}
+return data.candidates[0].content.parts[0].text;
+}
+
+function fileToBase64(file) {
+return new Promise((resolve, reject) => {
+const reader = new FileReader();
+reader.onload = () => {
+const result = reader.result;
+const base64 = result.split(',')[1];
+resolve({ base64, mimeType: file.type || 'image/jpeg' });
+};
+reader.onerror = reject;
+reader.readAsDataURL(file);
+});
+}
+
+function previewImage(input, imgId, labelId) {
+const file = input.files[0];
+if (!file) return;
+document.getElementById(labelId).textContent = `Selected: ${file.name}`;
+const img = document.getElementById(imgId);
+img.src = URL.createObjectURL(file);
+img.classList.remove('hidden');
+}
+
+async function triggerCoachRealityCheck() {
+const banner = document.getElementById('coach-banner-text');
+banner.textContent = 'Analyzing your recent logs and excuses...';
+try {
+const recentLoopholes = appState.loopholes.slice(0, 3).map(l => l.excuse).join('; ') || 'None logged yet';
+const prompt = `Give ${appState.name} a 2-sentence brutal reality check right now. Current weight: ${appState.currentWeight} kg. Urges killed: ${appState.urgesKilled}. Recent excuses: ${recentLoopholes}. Tell him straight up to stop wasting time and execute.`;
+const reply = await callGemini(prompt);
+banner.textContent = `"${reply.trim()}"`;
+} catch (e) {
+banner.textContent = `"${appState.name}, you haven't even set your API key yet and you expect results? Tap Set Key in the top right."`;
+}
+}
+
+async function analyzePhysique() {
+const btn = document.getElementById('btn-analyze-physique');
+const weight = parseFloat(document.getElementById('physique-weight').value) || appState.currentWeight;
+const focus = document.getElementById('physique-focus').value;
+const notes = document.getElementById('physique-notes').value;
+const fileInput = document.getElementById('physique-photo-input');
+
+appState.currentWeight = weight;
+document.getElementById('header-weight-badge').textContent = `${weight.toFixed(1)} KG → 70.0 KG`;
+saveState();
+
+btn.disabled = true;
+btn.textContent = 'Running Brutal Audit...';
+
+try {
+let imgData = null;
+if (fileInput.files[0]) {
+imgData = await fileToBase64(fileInput.files[0]);
+}
+const prompt = `Audit ${appState.name}'s physique and training plan.
+Current weight: ${weight} kg (wrestles 83 kg class, target lean range 70-74 kg).
+Focus area: ${focus}.
+Training/lifting notes: ${notes || 'Standard wrestling + gym lifting'}.
+${imgData ? 'Analyze the attached check-in photo honestly—rate current conditioning/separation without sugarcoating, point out weak points, and give specific exercises.' : 'No photo attached—call him out briefly for skipping the photo check-in, then build his plan from his stats.'}
+Provide:
+1. Honest Reality Check (2-3 sentences)
+2. Weak-Point & Exercise Fixes (exact movements, sets/reps)
+3. Realistic 4-Week, 8-Week, and 12-Week Timeline (weight checkpoints + visual/mat changes)`;
+
+const reply = await callGemini(prompt, imgData?.base64, imgData?.mimeType);
+document.getElementById('physique-output').textContent = reply;
+document.getElementById('physique-timestamp').textContent = new Date().toLocaleDateString();
+document.getElementById('physique-result').classList.remove('hidden');
+} catch (e) {
+alert(e.message);
+} finally {
+btn.disabled = false;
+btn.textContent = 'Run Brutal Physique & Timeline Audit';
+}
+}
+
+function renderGroomingChecklist() {
+const container = document.getElementById('grooming-checklist');
+container.innerHTML = '';
+Object.entries(appState.groomingChecks).forEach(([task, done]) => {
+const row = document.createElement('label');
+row.className = 'flex items-center gap-2.5 bg-[#070a0f] border-2 border-slate-800 rounded-2xl px-3.5 py-2.5 cursor-pointer';
+row.innerHTML = `
+<input type="checkbox" ${done ? 'checked' : ''} class="accent-cyan-400 w-4 h-4 rounded" />
+<span class="${done ? 'line-through text-slate-500' : 'text-cyan-50 font-semibold'}">${task}</span>
+`;
+row.querySelector('input').addEventListener('change', (e) => {
+appState.groomingChecks[task] = e.target.checked;
+saveState();
+renderGroomingChecklist();
+});
+container.appendChild(row);
+});
+}
+
+function resetGroomingChecks() {
+Object.keys(appState.groomingChecks).forEach(k => appState.groomingChecks[k] = false);
+saveState();
+renderGroomingChecklist();
+}
+
+async function analyzeGrooming() {
+const btn = document.getElementById('btn-analyze-grooming');
+const type = document.getElementById('grooming-type').value;
+const notes = document.getElementById('grooming-notes').value;
+const fileInput = document.getElementById('grooming-photo-input');
+
+btn.disabled = true;
+btn.textContent = 'Analyzing...';
+
+try {
+let imgData = null;
+if (fileInput.files[0]) {
+imgData = await fileToBase64(fileInput.files[0]);
+}
+const prompt = `Give ${appState.name} a brutal, practical softmaxxing and grooming breakdown focused on: ${type}.
+Current routine/gear notes: ${notes || 'None specified'}.
+${imgData ? 'Analyze the attached photo directly—identify face shape, hair density/growth, skin texture, or framing.' : 'No photo attached—give exact, high-ROI recommendations based on his notes.'}
+Include:
+1. Direct Critique (what is holding his look back right now)
+2. Exact Barber Script (guard numbers, fade height, top length/texture) or Skincare Protocol (AM/PM steps, active ingredients)
+3. Immediate Fixes He Can Do Today`;
+
+const reply = await callGemini(prompt, imgData?.base64, imgData?.mimeType);
+document.getElementById('grooming-output').textContent = reply;
+document.getElementById('grooming-result').classList.remove('hidden');
+} catch (e) {
+alert(e.message);
+} finally {
+btn.disabled = false;
+btn.textContent = 'Get Barber & Grooming Breakdown';
+}
+}
+
+let pendingLoophole = '';
+
+async function interceptLoophole() {
+const input = document.getElementById('loophole-input');
+const excuse = input.value.trim();
+if (!excuse) { alert('Type the excuse you are making right now.'); return; }
+
+const btn = document.getElementById('btn-intercept');
+btn.disabled = true;
+btn.textContent = 'Exposing Loophole...';
+pendingLoophole = excuse;
+
+try {
+const prompt = `${appState.name} is trying to use this excuse/loophole right now: "${excuse}".
+1. Roast him directly—call him a joke for falling for the same weak pattern while claiming he wants a better physique, better grades, and discipline.
+2. Give him ONE immediate 3-minute lock-in task (either a quick Grade 9 math problem on exponents/slopes/polynomials, 30 bodyweight squats/pushups, or writing out his exact next 30-minute study step) that he must complete before he can close this screen. Keep the entire response under 120 words.`;
+
+const reply = await callGemini(prompt);
+document.getElementById('loophole-roast-output').textContent = reply;
+document.getElementById('loophole-gate-task').textContent = 'Complete the task above and enter your answer or confirmation below:';
+document.getElementById('loophole-challenge-box').classList.remove('hidden');
+input.value = '';
+} catch (e) {
+alert(e.message);
+} finally {
+btn.disabled = false;
+btn.textContent = 'Expose My Excuse & Force Action';
+}
+}
+
+function completeLoopholeGate() {
+const ans = document.getElementById('loophole-gate-answer').value.trim();
+if (ans.length < 2) {
+alert('Do not fake the gate. Enter a real answer or proof.');
+return;
+}
+appState.urgesKilled += 1;
+appState.loopholes.unshift({
+excuse: pendingLoophole,
+proof: ans,
+date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+});
+saveState();
+document.getElementById('urges-defeated-badge').textContent = `${appState.urgesKilled} KILLED`;
+document.getElementById('loophole-gate-answer').value = '';
+document.getElementById('loophole-challenge-box').classList.add('hidden');
+renderLoopholeHistory();
+}
+
+function renderLoopholeHistory() {
+const box = document.getElementById('loophole-history');
+if (!appState.loopholes.length) {
+box.textContent = 'No loopholes logged yet.';
+return;
+}
+box.innerHTML = appState.loopholes.slice(0, 8).map(item => `
+<div class="bg-[#070a0f] border-2 border-slate-800 rounded-2xl p-3">
+<div class="flex justify-between text-[10px] text-cyan-400 font-mono font-bold">
+<span>DEFEATED</span>
+<span>${item.date}</span>
+</div>
+<div class="text-white font-bold mt-0.5">"${item.excuse}"</div>
+<div class="text-cyan-300 text-[11px] mt-0.5">Action: ${item.proof}</div>
+</div>
+`).join('');
+}
+
+function saveDailyLog() {
+const w = parseFloat(document.getElementById('log-weight').value);
+const p = parseInt(document.getElementById('log-protein').value, 10);
+const c = parseInt(document.getElementById('log-cals').value, 10);
+if (!w && !p && !c) { alert('Enter at least one number.'); return; }
+
+if (w) {
+appState.currentWeight = w;
+document.getElementById('physique-weight').value = w;
+document.getElementById('header-weight-badge').textContent = `${w.toFixed(1)} KG → 70.0 KG`;
+}
+
+appState.cutLogs.unshift({
+date: new Date().toLocaleDateString(),
+weight: w || appState.currentWeight,
+protein: p || '-',
+cals: c || '-'
+});
+saveState();
+renderCutHistory();
+document.getElementById('log-weight').value = '';
+document.getElementById('log-protein').value = '';
+document.getElementById('log-cals').value = '';
+}
+
+function renderCutHistory() {
+const box = document.getElementById('cut-history');
+if (!appState.cutLogs.length) {
+box.textContent = 'No entries yet. Stop guessing and start tracking.';
+return;
+}
+box.innerHTML = appState.cutLogs.slice(0, 10).map(l => `
+<div class="flex items-center justify-between bg-[#070a0f] border-2 border-slate-800 rounded-2xl px-3.5 py-2.5">
+<span class="font-mono text-slate-400 text-[11px]">${l.date}</span>
+<span class="font-black text-cyan-300">${l.weight} kg</span>
+<span class="text-white font-bold">${l.protein}g P</span>
+<span class="text-slate-300 font-semibold">${l.cals} kcal</span>
+</div>
+`).join('');
+}
+
+loadState();
+</script>
+</body>
+</html>
